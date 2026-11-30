@@ -3,9 +3,9 @@
 ## 1. Integrantes
 | Nombre | Código | Usuario de GitHub |
 |---|---|---|
-| Juan Valentin Godos Periche | U24306622 | _(completar)_ |
-| Eswin Jesus Guevara Carhuapoma | U24310183 | _(completar)_ |
-| Felipe Parra Oliva | U24234000 | _(completar)_ |
+| Juan Valentin Godos Periche | U24306622 | juanv-detalles |
+| Eswin Jesus Guevara Carhuapoma | U24310183 | eswining |
+| Felipe Parra Oliva | U24234000 | FelipeParraOliva |
 | Gian Pierre Sernaqué Wong | U23200677 | Pierre-code189 |
 
 Curso: Diseño de Patrones – UTP.
