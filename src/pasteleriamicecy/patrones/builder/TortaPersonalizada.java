@@ -1,20 +1,19 @@
-package pasteleriamicedy;
+package pasteleriamicecy.patrones.builder;
 
-import java.math.BigDecimal;
+import java.util.Locale;
+import pasteleriamicecy.modelo.Postre;
 
 /**
- * Producto inmutable construido con el patrón BUILDER.
- *
- * La torta por encargo tiene cinco atributos, varios opcionales. El Builder
- * permite fijarlos por pasos y conserva valores predeterminados para los que
- * el cliente no indica.
+ * PATRÓN BUILDER (creacional) - rol: PRODUCT.
+ * Torta de encargo con varios datos, casi todos opcionales. Se construye con
+ * {@link Builder}, que aplica valores por defecto y valida cada dato.
  */
 public class TortaPersonalizada implements Postre {
     private final String bizcocho;
     private final String relleno;
     private final String cobertura;
     private final String mensaje;
-    private final BigDecimal precio;
+    private final double precio;
 
     private TortaPersonalizada(Builder builder) {
         bizcocho = builder.bizcocho;
@@ -24,43 +23,31 @@ public class TortaPersonalizada implements Postre {
         precio = builder.precio;
     }
 
-    @Override
-    public String getNombre() {
-        return "Torta Personalizada";
-    }
-
-    @Override
-    public BigDecimal getPrecioBase() {
-        return precio;
-    }
+    @Override public String getNombre() { return "Torta personalizada (" + bizcocho + " con " + relleno + ")"; }
+    @Override public double getPrecioBase() { return precio; }
 
     @Override
     public String toString() {
         return "Torta personalizada [bizcocho=" + bizcocho + ", relleno=" + relleno
                 + ", cobertura=" + cobertura + ", mensaje=\"" + mensaje
-                + "\", precio=S/ " + String.format(java.util.Locale.US, "%.2f", precio) + "]";
+                + "\", precio=S/ " + String.format(Locale.US, "%.2f", precio) + "]";
     }
 
-    /**
-     * BUILDER: constructor paso a paso de {@link TortaPersonalizada}.
-     * Cada método devuelve el propio builder (fluent interface) y valida la
-     * entrada antes de guardarla.
-     */
+    /** BUILDER - rol: BUILDER (y su método build() entrega el Product). */
     public static class Builder {
-        // Valores predeterminados: una torta puede pedirse solo indicando el precio.
         private String bizcocho = "Vainilla clásico";
         private String relleno = "Manjar de la casa";
         private String cobertura = "Buttercream suave";
         private String mensaje = "¡Feliz día!";
-        private BigDecimal precio = BigDecimal.valueOf(50.0);
+        private double precio = 50.0;
 
         public Builder conBizcocho(String valor) { bizcocho = textoValido(valor, "bizcocho"); return this; }
         public Builder conRelleno(String valor) { relleno = textoValido(valor, "relleno"); return this; }
         public Builder conCobertura(String valor) { cobertura = textoValido(valor, "cobertura"); return this; }
         public Builder conMensaje(String valor) { mensaje = textoValido(valor, "mensaje"); return this; }
 
-        public Builder conPrecio(BigDecimal valor) {
-            if (valor == null || valor.signum() <= 0) {
+        public Builder conPrecio(double valor) {
+            if (!Double.isFinite(valor) || valor <= 0) {
                 throw new IllegalArgumentException("El precio debe ser mayor que cero.");
             }
             precio = valor;
@@ -74,7 +61,6 @@ public class TortaPersonalizada implements Postre {
             return valor.trim();
         }
 
-        /** Construye la torta inmutable. */
         public TortaPersonalizada build() { return new TortaPersonalizada(this); }
     }
 }

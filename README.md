@@ -1,220 +1,103 @@
-# Pastelería Mi Cecy
+# Pastelería Mi Cecy – Sistema de pedidos y ventas
 
-Proyecto Final del curso **Diseño de Patrones** (100000SI47) — Ciclo 2, Agosto 2026.
-**Grupo 1** · Ingeniería de Sistemas e Informática / Ingeniería de Software.
+## 1. Integrantes
+| Nombre | Código | Usuario de GitHub |
+|---|---|---|
+| Juan Valentin Godos Periche | _(completar)_ | _(completar)_ |
+| Eswin Jesus Guevara Carhuapoma | _(completar)_ | _(completar)_ |
+| Felipe Parra Oliva | _(completar)_ | _(completar)_ |
+| Gian Pierre Sernaqué Wong | _(completar)_ | _(completar)_ |
 
-## Integrantes
+Curso: Diseño de Patrones – UTP.
 
-| N.º | Nombre | Código | Usuario de GitHub |
-| --- | --- | --- | --- |
-| 1 | <nombre por completar> | <código> | <usuario> |
-| 2 | <nombre por completar> | <código> | <usuario> |
-| 3 | <nombre por completar> | <código> | <usuario> |
+## 2. Problema que resuelve
+Una pastelería atiende pedidos con productos de distintas áreas (tortas y bocaditos) y tortas
+hechas a pedido con muchos datos opcionales. Necesita registrar cada pedido, cobrarlo una sola
+vez y saber cuánto vendió en el día. El sistema es una aplicación de consola con un menú:
+ver carta, nuevo pedido, ver pedidos, cobrar pedido y cierre de caja.
+Los precios son valores de ejemplo.
 
-> Todos los integrantes son colaboradores del repositorio y commitean con su propia cuenta.
+## 3. Patrones aplicados
+Son los patrones presentados en el primer avance: Singleton, Factory Method y Builder.
 
-## Descripción del problema
+### 3.0 Singleton (creacional)
+- **Problema:** el total de ventas del día debe vivir en un solo lugar; si hubiera varias cajas, las ventas se duplicarían o se perderían.
+- **Solución:** `CajaPasteleria` tiene constructor privado, una instancia estática y se obtiene con `getInstancia()`; sus métodos están sincronizados.
+- **Participantes:**
 
-La pastelería **Mi Cecy** atiende dos líneas de producto: tortas y bocaditos (empanadas de
-manjarblanco). El sistema debe:
+| Rol | Clase |
+|---|---|
+| Singleton | `CajaPasteleria` |
 
-1. **Crear productos** de distintas líneas y seguir vendiendo cualquiera de ellos en el
-   mismo proceso de cobro, sin que ese proceso conozca las clases concretas.
-2. **Tomar encargos de tortas personalizadas**, donde el cliente elige bizcocho, relleno,
-   cobertura, mensaje y precio, pero varios de esos datos son opcionales.
-3. **Registrar los cobros** en caja y conocer el total recaudado del día.
+- **Ventajas:** un único estado de caja, acceso global controlado.
+- **Desventajas:** estado global que dificulta las pruebas; por eso `ServicioPedidos` recibe un `RegistradorVentas` (interfaz) y no depende de la clase concreta.
 
-Sin patrones, el código tiende a dos problemas concretos: `Main` termina instanciando
-clases concretas y decidiendo el tipo con `if`/`switch`, y la torta personalizada obliga a
-un constructor con cinco parámetros donde la mayoría son opuestos a lo que el cliente pidió.
+### 3.1 Factory Method (creacional)
+- **Problema:** cada área de la cocina prepara productos distintos y el resto del sistema no debe
+  depender de las clases concretas ni cambiar cuando aparece un producto o área nueva.
+- **Solución:** `FabricaPostres` declara el método de fábrica `crearPostre(variante)`; cada
+  fábrica concreta decide qué `Postre` instancia.
+- **Participantes:**
 
-## Patrones aplicados
-
-Se aplican **dos** patrones GoF de tipo creacional, ambos declarados y visibles en el código.
-
-### 1. Factory Method (creacional)
-
-- **Problema que resuelve:** crear objetos de distintas líneas de producto sin que el código
-  que los usa dependa de las clases concretas.
-- **Solución aplicada:** `FabricaPostres` (Creator) declara el método abstracto
-  `crearPostre()`; `FabricaTortas` y `FabricaBocaditos` (Concrete Creator) deciden qué
-  `Postre` instanciar. El cliente recibe siempre la interfaz `Postre`.
-- **Clases participantes:**
-
-| Rol del patrón | Clase del proyecto |
-| --- | --- |
-| Product | `Postre` |
-| ConcreteProduct | `TortaChocolate`, `EmpanadaManjar`, `TortaPersonalizada` |
+| Rol | Clase |
+|---|---|
 | Creator | `FabricaPostres` |
 | ConcreteCreator | `FabricaTortas`, `FabricaBocaditos` |
-| Client | `MainPasteleriaMiCecy` |
+| Product | `Postre` |
+| ConcreteProduct | `TortaChocolate`, `TortaTresLeches`, `EmpanadaManjar`, `Alfajor` |
 
-- **Consecuencias.**
-  - *Ventajas:* `Main` no conoce las clases concretas de los postres; para agregar una línea
-    nueva basta crear un `Postre` y una fábrica que lo devuelva; el cobro (`PedidoPasteleria`)
-    trabaja con la abstracción. Cumple el principio Abierto/Cerrado en el eje de productos.
-  - *Desventajas:* cada fábrica concreta está fijada a un solo producto, así que ofrecer
-    variantes de una misma línea implica nuevas subclases; el cliente sigue eligiendo la
-    fábrica concreta en `Main`.
+- **Ventajas:** agregar un área nueva es crear una fábrica; el menú y los pedidos no cambian.
+- **Desventajas:** más clases; cada producto nuevo exige una clase y una línea en su fábrica.
 
-### 2. Builder (creacional)
+### 3.2 Builder (creacional)
+- **Problema:** la torta personalizada tiene cinco datos (bizcocho, relleno, cobertura, mensaje,
+  precio), casi todos opcionales. Un constructor con cinco parámetros es confuso y propenso a errores.
+- **Solución:** `TortaPersonalizada.Builder` arma la torta paso a paso, aplica valores por defecto y
+  valida cada dato; `build()` entrega el objeto inmutable.
+- **Participantes:**
 
-- **Problema que resuelve:** construir un objeto con cinco atributos, varios opcionales, que
-  además debe quedar inmutable.
-- **Solución aplicada:** `TortaPersonalizada.Builder` acumula los valores, conserva valores
-  predeterminados para lo no indicado, valida cada entrada y devuelve la torta inmutable en
-  `build()`. Cada método devuelve el propio builder, por lo que la configuración es fluida.
-- **Clases participantes:**
-
-| Rol del patrón | Clase del proyecto |
-| --- | --- |
+| Rol | Clase |
+|---|---|
 | Builder | `TortaPersonalizada.Builder` |
 | Product | `TortaPersonalizada` |
-| Client | `MainPasteleriaMiCecy` |
 
-  En este proyecto no existe `Director`: el propio `Main` define la receta del encargo.
+- **Ventajas:** código legible, valores por defecto, validación en un solo lugar.
+- **Nota del menú:** el precio de la torta personalizada se acuerda con el cliente; si se deja
+  vacío, el menú lo vuelve a preguntar. La caja nunca asume una cifra que nadie acordó.
+- **Desventajas:** código adicional para la clase interna.
 
-- **Consecuencias.**
-  - *Ventajas:* una torta puede pedirse solo con el precio y el resto queda con valores
-    razonables; no hay constructor telescópico; el objeto resultante es inmutable
-    (campos `final`, constructor privado); la validación ocurre mientras se arman los datos.
-  - *Desventajas:* agrega una clase interna por producto construible; al permitir todos los
-    valores por defecto, un encargo puede quedar "sin personalizar".
+### Antes y después (Builder)
+```java
+// Sin patrón: ¿qué es cada argumento?
+new TortaPersonalizada("Red Velvet", "Manjar de la casa", "Buttercream suave", "¡Feliz día!", 68.0);
 
-## Principios SOLID
+// Con Builder: solo se indica lo que cambia
+new TortaPersonalizada.Builder().conBizcocho("Red Velvet").conPrecio(68.0).build();
+```
 
-- **S — Responsabilidad única:** `CajaPasteleria` administra el total de ventas,
-  `PedidoPasteleria` procesa el cobro, las fábricas crean los productos y el `Builder`
-  arma la torta.
-- **O — Abierto/cerrado:** un producto nuevo se añade implementando `Postre` y una fábrica
-  nueva extendiendo `FabricaPostres`, sin modificar `PedidoPasteleria` ni `CajaPasteleria`.
-- **L — Sustitución de Liskov:** `TortaChocolate`, `EmpanadaManjar` y `TortaPersonalizada`
-  se usan indistintamente donde se espera un `Postre`.
-- **I — Segregación de interfaces:** `Postre` (dos métodos) y `RegistradorVentas`
-  (tres métodos) son contratos mínimos.
-- **D — Inversión de dependencias:** `PedidoPasteleria` recibe un `RegistradorVentas` por
-  constructor; la consulta del total y el cierre de caja también viven en esa abstracción.
+## 4. Principios SOLID
+- **S:** `CajaPasteleria` solo acumula ventas; `ServicioPedidos` gestiona pedidos; `MenuConsola` solo interactúa con el usuario.
+- **O:** una nueva cocina se agrega extendiendo `FabricaPostres`, sin modificar las existentes.
+- **L:** cualquier `Postre` (incluida `TortaPersonalizada`) se puede agregar a un pedido.
+- **I:** `Postre` y `RegistradorVentas` son interfaces pequeñas.
+- **D:** `ServicioPedidos` depende de `RegistradorVentas`, no de `CajaPasteleria`.
 
-## Diagrama de clases
-
+## 5. Diagrama de clases
 ![Diagrama de clases](docs/diagrama-clases.png)
 
-Las clases azules participan del **Factory Method**; las naranjas, del **Builder**.
+Naranja: Factory Method. Azul: Builder. Verde: Singleton. Lila: resto del sistema.
 
-## Comparación antes / después
+## 6. Cómo compilar y ejecutar
+**NetBeans (JDK 21):** abrir el proyecto y ejecutar `pasteleriamicecy.Main`.
+Para las comprobaciones automáticas, ejecutar `pasteleriamicecy.pruebas.Verificaciones` (debe decir `TODO OK`).
 
-**Sin Factory Method**, el tipo de postre se resolvía con condicionales y clases concretas:
-
-```java
-// BEFORE
-Postre postre;
-if (tipo.equals("torta")) {
-    postre = new TortaChocolate();
-} else if (tipo.equals("bocadito")) {
-    postre = new EmpanadaManjar();
-}
-```
-
-**Con Factory Method**, la decisión de creación queda en la fábrica y el cliente solo pide
-un `Postre`:
-
-```java
-// AFTER
-FabricaPostres fabrica = new FabricaTortas();   // la subclase decide el producto
-Postre postre = fabricar(fabrica);
-```
-
-**Sin Builder**, la torta personalizada exigía un constructor con todos los parámetros:
-
-```java
-// BEFORE
-TortaPersonalizada torta = new TortaPersonalizada(
-        "Red Velvet", "Fresa natural", "Buttercream suave", "¡Feliz día!", 68.0);
-```
-
-**Con Builder**, se indica solo lo que el cliente pidió y el resto queda con valores por
-defecto, validando cada dato:
-
-```java
-// AFTER
-TortaPersonalizada torta = new TortaPersonalizada.Builder()
-        .conBizcocho("Red Velvet")
-        .conRelleno("Fresa natural")
-        .conPrecio(new BigDecimal("68.00"))
-        .build();
-```
-
-## Ejecución
-
-Requiere JDK 11 o superior (probado con JDK 21).
-
-En NetBeans: abrir el proyecto y ejecutar `pasteleriamicedy.MainPasteleriaMiCecy`.
-
-Por terminal:
-
+**Terminal:**
 ```bash
 mkdir -p build/classes
 javac -encoding UTF-8 -d build/classes $(find src -name '*.java')
-java -cp build/classes pasteleriamicedy.MainPasteleriaMiCecy
+java -cp build/classes pasteleriamicecy.Main
+java -cp build/classes pasteleriamicecy.pruebas.Verificaciones
 ```
 
-Salida:
-
-```
-=== Bienvenidos a Pastelería Mi Cecy ===
-Preparando en Pastelería Mi Cecy: Torta de Chocolate Casera (S/ 45.0)
-Preparando en Pastelería Mi Cecy: Empanada de Manjarblanco (S/ 4.5)
-Torta personalizada [bizcocho=Red Velvet, relleno=Fresa natural, cobertura=Buttercream suave, mensaje="¡Feliz día!", precio=S/ 68.00]
-Total acumulado en caja hoy: S/ 117.50
-```
-
-## Pruebas
-
-Batería de verificación sin dependencias externas (24 casos: registro, cierre de caja,
-validaciones, inyección de dependencias, builder, fábricas y 8 hilos registrando a la vez):
-
-```bash
-javac -encoding UTF-8 -d build/classes $(find src test -name '*.java')
-java -cp build/classes pasteleriamicedy.PruebasPasteleria
-```
-
-Termina con `TODAS LAS PRUEBAS PASARON` y código de salida 0.
-
-## Capturas de pantalla
-
-![Ejecución del programa](docs/capturas/salida_programa.png)
-
-![Ejecución de las pruebas](docs/capturas/salida_pruebas.png)
-
-## Estructura del repositorio
-
-```
-DP-2026-Grupo1-PasteleriaMiCecy/
-├── README.md
-├── docs/
-│   ├── diagrama-clases.png
-│   ├── presentacion.pdf
-│   └── capturas/
-│       ├── salida_programa.png
-│       └── salida_pruebas.png
-├── src/pasteleriamicedy/
-│   ├── MainPasteleriaMiCecy.java
-│   ├── Postre.java
-│   ├── TortaChocolate.java
-│   ├── EmpanadaManjar.java
-│   ├── TortaPersonalizada.java      # Builder
-│   ├── FabricaPostres.java          # Creator
-│   ├── FabricaTortas.java           # ConcreteCreator
-│   ├── FabricaBocaditos.java        # ConcreteCreator
-│   ├── RegistradorVentas.java
-│   ├── CajaPasteleria.java
-│   └── PedidoPasteleria.java
-└── test/pasteleriamicedy/
-    └── PruebasPasteleria.java
-```
-
-## Observaciones
-
-- Los importes se manejan con `BigDecimal` para evitar el error de redondeo de punto flotante.
-- `build.xml` importa `nbproject/build-impl.xml`, que NetBeans genera al abrir el proyecto;
-  sin el IDE conviene usar los comandos de la sección **Ejecución**.
+## 7. Capturas de pantalla
+_(agregar capturas de NetBeans en `docs/` y enlazarlas aquí)_
