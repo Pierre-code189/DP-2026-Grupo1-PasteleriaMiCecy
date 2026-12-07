@@ -127,7 +127,20 @@ public class Verificaciones {
         String salidaPrecio2 = bufferPrecio2.toString(java.nio.charset.StandardCharsets.UTF_8);
         comprobar(salidaPrecio2.contains("El precio es obligatorio"), "el precio de la torta a pedido es obligatorio");
 
-        
+        // (escenario 3: precio cero o negativo -> lo rechaza y vuelve a preguntar)
+        String entradaPrecio3 = String.join("\n",
+                "2", "Dora",
+                "3", "", "", "", "", "0", "60",
+                "0",
+                "0") + "\n";
+        ByteArrayOutputStream bufferPrecio3 = new ByteArrayOutputStream();
+        caja3.reiniciar();
+        new MenuConsola(new Scanner(entradaPrecio3), new PrintStream(bufferPrecio3, true, java.nio.charset.StandardCharsets.UTF_8),
+                List.of(new FabricaTortas(), new FabricaBocaditos()), new ServicioPedidos(caja3), caja3).ejecutar();
+        String salidaPrecio3 = bufferPrecio3.toString(java.nio.charset.StandardCharsets.UTF_8);
+        comprobar(salidaPrecio3.contains("El precio debe ser mayor que cero"), "el menú rechaza un precio menor o igual a cero");
+        comprobar(salidaPrecio3.contains("Pedido 1: 1 producto(s), total S/ 60.00"), "el menú acepta la cifra corregida");
+
         System.out.println("TODO OK (" + total + " comprobaciones)");
     }
 }
