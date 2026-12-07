@@ -13,6 +13,7 @@ import pasteleriamicecy.patrones.factory.FabricaBocaditos;
 import pasteleriamicecy.patrones.factory.FabricaPostres;
 import pasteleriamicecy.patrones.factory.FabricaTortas;
 import pasteleriamicecy.patrones.factory.TortaChocolate;
+import pasteleriamicecy.patrones.factory.TortaZanahoria;
 import pasteleriamicecy.patrones.singleton.CajaPasteleria;
 import pasteleriamicecy.servicio.ServicioPedidos;
 
@@ -42,6 +43,7 @@ public class Verificaciones {
             @Override public String area() { return "Nueva"; }
         };
         comprobar(bebidas.prepararPostre("x") != null, "se agrega una fábrica nueva sin tocar las existentes");
+        comprobar(tortas.prepararPostre("zanahoria") instanceof TortaZanahoria && igual(tortas.prepararPostre("zanahoria").getPrecioBase(), 48), "se agrega una torta nueva a la fábrica de tortas");
 
         TortaPersonalizada porDefecto = new TortaPersonalizada.Builder().build();
         comprobar(porDefecto.toString().contains("Vainilla clásico") && igual(porDefecto.getPrecioBase(), 50), "valores por defecto");
