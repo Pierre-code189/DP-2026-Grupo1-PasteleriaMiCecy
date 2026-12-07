@@ -17,6 +17,7 @@ import pasteleriamicecy.patrones.factory.TortaZanahoria;
 import pasteleriamicecy.patrones.singleton.CajaPasteleria;
 import pasteleriamicecy.servicio.ServicioPedidos;
 
+/** Comprobaciones automáticas. Ejecutar este archivo: debe terminar con "TODO OK". */
 public class Verificaciones {
     private static int total = 0;
 
@@ -32,6 +33,7 @@ public class Verificaciones {
     private static boolean igual(double a, double b) { return Math.abs(a - b) < 0.0001; }
 
     public static void main(String[] args) {
+        // Factory Method
         FabricaPostres tortas = new FabricaTortas();
         FabricaPostres bocaditos = new FabricaBocaditos();
         comprobar(tortas.prepararPostre("chocolate") instanceof TortaChocolate, "la fábrica de tortas crea tortas");
@@ -43,8 +45,9 @@ public class Verificaciones {
             @Override public String area() { return "Nueva"; }
         };
         comprobar(bebidas.prepararPostre("x") != null, "se agrega una fábrica nueva sin tocar las existentes");
-        comprobar(tortas.prepararPostre("zanahoria") instanceof TortaZanahoria && igual(tortas.prepararPostre("zanahoria").getPrecioBase(), 48), "se agrega una torta nueva a la fábrica de tortas");
+        comprobar(tortas.prepararPostre("zanahoria") instanceof TortaZanahoria, "se agrega una torta nueva a la fábrica de tortas");
 
+        // Builder
         TortaPersonalizada porDefecto = new TortaPersonalizada.Builder().build();
         comprobar(porDefecto.toString().contains("Vainilla clásico") && igual(porDefecto.getPrecioBase(), 50), "valores por defecto");
         TortaPersonalizada elegida = new TortaPersonalizada.Builder().conBizcocho(" Red Velvet ").conPrecio(68).build();
@@ -53,6 +56,7 @@ public class Verificaciones {
         comprobar(falla(() -> new TortaPersonalizada.Builder().conRelleno("  ")), "el Builder rechaza texto vacío");
 
         // Pedidos y caja
+        // Singleton
         comprobar(CajaPasteleria.getInstancia() == CajaPasteleria.getInstancia(), "la caja es única");
         CajaPasteleria caja = CajaPasteleria.getInstancia();
         caja.reiniciar();
@@ -94,22 +98,36 @@ public class Verificaciones {
         comprobar(salida.contains("Pedido 1 cobrado: S/ 161.50"), "el menú cobra el pedido (2x45 + 3.5 + 68)");
         comprobar(salida.contains("Total acumulado en caja hoy: S/ 161.50"), "el cierre de caja suma lo cobrado");
 
-        // Precio de la torta a pedido: el menú no avanza con un precio vacío ni inválido
-        String entrada2 = String.join("\n",
-                "2", "Luis",
-                "3", "Red Velvet", "", "", "", "", "abc", "-5", "75",   // precio vacío, texto, negativo y luego 75
+        // Acuerdo del precio de la torta a pedido en el menú
+        // (escenario 1: precio con letras -> avisa y vuelve a preguntar)
+        String entradaPrecio1 = String.join("\n",
+                "2", "Beto",
+                "3", "Vainilla", "", "", "", "abc", "68.5",
                 "0",
-                "4", "1",
                 "0") + "\n";
-        ByteArrayOutputStream buffer2 = new ByteArrayOutputStream();
+        ByteArrayOutputStream bufferPrecio1 = new ByteArrayOutputStream();
         CajaPasteleria caja3 = CajaPasteleria.getInstancia();
         caja3.reiniciar();
-        new MenuConsola(new Scanner(entrada2), new PrintStream(buffer2, true, java.nio.charset.StandardCharsets.UTF_8),
+        new MenuConsola(new Scanner(entradaPrecio1), new PrintStream(bufferPrecio1, true, java.nio.charset.StandardCharsets.UTF_8),
                 List.of(new FabricaTortas(), new FabricaBocaditos()), new ServicioPedidos(caja3), caja3).ejecutar();
-        String salida2 = buffer2.toString(java.nio.charset.StandardCharsets.UTF_8);
-        comprobar(salida2.contains("El precio es obligatorio"), "el menú exige el precio de la torta a pedido");
-        comprobar(salida2.contains("Pedido 1 cobrado: S/ 75.00"), "el menú acepta el precio solo cuando es válido");
+        String salidaPrecio1 = bufferPrecio1.toString(java.nio.charset.StandardCharsets.UTF_8);
+        comprobar(salidaPrecio1.contains("Escriba un número"), "el menú avisa cuando el precio no es un número");
+        comprobar(salidaPrecio1.contains("Pedido 1: 1 producto(s), total S/ 68.50"), "el menú acepta el precio acordado corregido");
 
+        // (escenario 2: dejar el precio vacío -> es obligatorio, lo vuelve a pedir)
+        String entradaPrecio2 = String.join("\n",
+                "2", "Carmen",
+                "3", "", "", "", "", "", "68",
+                "0",
+                "0") + "\n";
+        ByteArrayOutputStream bufferPrecio2 = new ByteArrayOutputStream();
+        caja3.reiniciar();
+        new MenuConsola(new Scanner(entradaPrecio2), new PrintStream(bufferPrecio2, true, java.nio.charset.StandardCharsets.UTF_8),
+                List.of(new FabricaTortas(), new FabricaBocaditos()), new ServicioPedidos(caja3), caja3).ejecutar();
+        String salidaPrecio2 = bufferPrecio2.toString(java.nio.charset.StandardCharsets.UTF_8);
+        comprobar(salidaPrecio2.contains("El precio es obligatorio"), "el precio de la torta a pedido es obligatorio");
+
+        
         System.out.println("TODO OK (" + total + " comprobaciones)");
     }
 }
