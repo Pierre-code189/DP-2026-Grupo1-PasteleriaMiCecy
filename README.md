@@ -44,9 +44,11 @@ Son los patrones presentados en el primer avance: Singleton, Factory Method y Bu
 | Creator | `FabricaPostres` |
 | ConcreteCreator | `FabricaTortas`, `FabricaBocaditos` |
 | Product | `Postre` |
-| ConcreteProduct | `TortaChocolate`, `TortaTresLeches`, `EmpanadaManjar`, `Alfajor` |
+| ConcreteProduct | `TortaChocolate`, `TortaTresLeches`, `TortaZanahoria`, `EmpanadaManjar`, `Alfajor` |
 
-- **Ventajas:** agregar un área nueva es crear una fábrica; el menú y los pedidos no cambian.
+- **Ventajas:** agregar un área nueva es crear una fábrica; agregar un producto nuevo es una
+  clase y una línea en su fábrica, y el menú y los pedidos no cambian (así se agregó
+  `TortaZanahoria` a `FabricaTortas`, con su comprobación en las pruebas).
 - **Desventajas:** más clases; cada producto nuevo exige una clase y una línea en su fábrica.
 
 ### 3.2 Builder (creacional)
@@ -100,4 +102,13 @@ java -cp build/classes pasteleriamicecy.pruebas.Verificaciones
 ```
 
 ## 7. Capturas de pantalla
-_(agregar capturas de NetBeans en `docs/` y enlazarlas aquí)_
+Ejecución del sistema desde la terminal (`pasteleriamicecy.Main`).
+
+**Carta con el catálogo de ambas cocinas:**
+![Carta del sistema](docs/captura-carta.png)
+
+**Nuevo pedido con una torta personalizada armada con Builder y listado de pedidos del día:**
+![Nuevo pedido](docs/captura-pedido.png)
+
+**Cobro del pedido y cierre de caja con el total acumulado:**
+![Cobro y cierre de caja](docs/captura-cobro.png)
